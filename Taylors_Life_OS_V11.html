@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231B3A2D'/><text y='.9em' font-size='80' x='10'>🎯</text></svg>">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1B3A2D">
+<title>Taylor's Life OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1B3A2D;
+    --moss: #2D5A3D;
+    --sage: #5C8A6A;
+    --mist: #A8C5B0;
+    --cream: #F5F0E8;
+    --warm: #EDE5D5;
+    --sand: #D4C4A0;
+    --amber: #C4843A;
+    --amber-light: #F0D5A8;
+    --rust: #8B3A2A;
+    --ink: #1A1A14;
+    --stone: #6B6B5A;
+    --light-stone: #9B9B8A;
+    --white: #FDFAF5;
+    --red-soft: #C44A3A;
+    --blue-steel: #2E4A6B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    overscroll-behavior: none;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    height: 100dvh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--forest);
+    padding: 16px 20px 14px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 20%, rgba(92,138,106,0.3) 0%, transparent 60%);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+  }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: -0.3px;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--mist);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .header-date {
+    font-size: 12px;
+    color: var(--mist);
+    text-align: right;
+    font-weight: 300;
+  }
+  .header-date strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--amber-light);
+    font-weight: 600;
+  }
+
+  /* Progress ring */
+  .progress-ring-wrap {
+    padding: 12px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+  }
+  .ring-container { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+  .ring-container svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 4; }
+  .ring-fill { fill: none; stroke: var(--amber); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .ring-num {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: var(--amber-light);
+  }
+  .ring-label { color: var(--mist); font-size: 12px; font-weight: 300; line-height: 1.4; }
+  .ring-label strong { display: block; color: var(--cream); font-size: 14px; font-weight: 500; }
+
+  /* ── NAV ── */
+  .nav {
+    background: var(--forest);
+    display: flex;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    padding-bottom: 2px;
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 1px; padding: 4px 4px 3px; border: none; background: none;
+    cursor: pointer; transition: all 0.2s; color: var(--sage);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-btn.active { color: var(--amber-light); }
+  .nav-btn svg { width: 16px; height: 16px; }
+  .nav-btn span { font-size: 8px; letter-spacing: 0.5px; font-weight: 500; }
+
+  /* ── CONTENT ── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 0 16px;
+  }
+
+  /* ── TAB PANELS ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--light-stone); font-weight: 500;
+    padding: 20px 20px 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--sand); opacity: 0.5;
+  }
+
+  /* ── HABIT CARDS ── */
+  .habit-card {
+    margin: 0 16px 10px;
+    background: var(--white);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1.5px solid transparent;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .habit-card:active { transform: scale(0.98); }
+  .habit-card.done {
+    background: var(--warm);
+    border-color: var(--sage);
+  }
+  .habit-icon {
+    font-size: 24px; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--warm); border-radius: 12px; flex-shrink: 0;
+    transition: all 0.25s;
+  }
+  .habit-card.done .habit-icon { background: var(--mist); }
+  .habit-body { flex: 1; min-width: 0; }
+  .habit-title { font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.2; }
+  .habit-card.done .habit-title { color: var(--stone); }
+  .habit-desc { font-size: 12px; color: var(--light-stone); margin-top: 2px; line-height: 1.4; font-weight: 300; }
+  .habit-check {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--sand);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  .habit-card.done .habit-check {
+    background: var(--sage); border-color: var(--sage);
+  }
+  .habit-check svg { opacity: 0; transition: opacity 0.2s; width: 14px; height: 14px; }
+  .habit-card.done .habit-check svg { opacity: 1; }
+
+  /* ── SHOOT COUNTER ── */
+  /* Vitality gauge */
+  .health-bar-wrap {
+    background: var(--forest);
+    padding: 4px 20px 12px;
+  }
+  .health-bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .health-bar-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .health-bar-pct {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    transition: color 0.6s;
+  }
+  .health-bar-pct.green { color: #7DD98F; }
+  .health-bar-pct.amber { color: #F5B968; }
+  .health-bar-pct.red   { color: #E07B6A; }
+  .health-bar-outer {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .health-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1), background 0.8s;
+    background: #6BAF7A;
+  }
+  .health-bar-fill.amber { background: #F5B968; }
+  .health-bar-fill.red   { background: #E07B6A; }
+  .health-bar-status {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 4px;
+    text-align: right;
+    letter-spacing: 0.02em;
+  }
+
+  .shoot-counter {
+    margin: 0 16px 10px;
+    background: var(--white);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .shoot-counter.warning { background: #FFF3E8; border: 1.5px solid var(--amber); }
+  .shoot-counter.danger { background: #FFE8E5; border: 1.5px solid var(--red-soft); }
+  .shoot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .shoot-title { font-size: 15px; font-weight: 500; }
+  .shoot-badge {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700; color: var(--sage);
+    transition: color 0.3s;
+  }
+  .shoot-counter.warning .shoot-badge { color: var(--amber); }
+  .shoot-counter.danger .shoot-badge { color: var(--red-soft); }
+  .shoot-dots { display: flex; gap: 8px; margin-bottom: 12px; }
+  .shoot-dot {
+    height: 8px; border-radius: 4px; background: var(--sand);
+    transition: all 0.3s; flex: 1;
+  }
+  .shoot-dot.filled { background: var(--sage); }
+  .shoot-dot.filled.warn { background: var(--amber); }
+  .shoot-dot.filled.danger { background: var(--red-soft); }
+  .shoot-controls { display: flex; gap: 8px; }
+  .shoot-btn {
+    flex: 1; padding: 10px; border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .shoot-btn-minus { background: var(--warm); color: var(--stone); }
+  .shoot-btn-plus { background: var(--forest); color: var(--cream); }
+  .shoot-btn:active { transform: scale(0.96); }
+  .shoot-warn { font-size: 12px; color: var(--amber); margin-top: 8px; font-weight: 500; }
+  .shoot-danger-msg { font-size: 12px; color: var(--red-soft); margin-top: 8px; font-weight: 500; }
+
+  /* ── WEEK ANCHORS ── */
+  .week-item {
+    margin: 0 16px 8px;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    cursor: pointer; transition: all 0.2s;
+    border: 1.5px solid transparent;
+  }
+  .week-item.done { background: var(--warm); border-color: var(--sage); }
+  .week-item:active { transform: scale(0.98); }
+  .week-emoji { font-size: 20px; width: 36px; text-align: center; flex-shrink: 0; }
+  .week-body { flex: 1; }
+  .week-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .week-item.done .week-title { color: var(--stone); }
+  .week-freq { font-size: 11px; color: var(--light-stone); font-weight: 300; }
+  .week-toggle {
+    width: 42px; height: 24px; border-radius: 12px; background: var(--sand);
+    position: relative; flex-shrink: 0; transition: background 0.3s;
+  }
+  .week-item.done .week-toggle { background: var(--sage); }
+  .week-toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 20px; height: 20px; border-radius: 50%; background: white;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .week-item.done .week-toggle::after { transform: translateX(18px); }
+
+  /* ── MONTHLY KIDS ── */
+  .kid-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 0 16px; margin-bottom: 10px; }
+  .kid-card {
+    background: var(--white); border-radius: 14px; padding: 14px 10px 12px;
+    text-align: center; cursor: pointer; transition: all 0.25s;
+    border: 1.5px solid transparent;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .kid-card.done { background: var(--warm); border-color: var(--sage); }
+  .kid-card:active { transform: scale(0.95); }
+  .kid-emoji { font-size: 28px; margin-bottom: 6px; }
+  .kid-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .kid-card.done .kid-name { color: var(--sage); }
+  .kid-age { font-size: 11px; color: var(--light-stone); font-weight: 300; }
+  .kid-status { font-size: 10px; margin-top: 6px; font-weight: 500; color: var(--light-stone); }
+  .kid-card.done .kid-status { color: var(--sage); }
+
+  /* ── VALUES TAB ── */
+  .value-card {
+    margin: 0 16px 10px;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .value-header {
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+  }
+  .value-badge {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .value-name { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; color: var(--ink); }
+  .value-tag { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
+  .core-tag { color: var(--forest); }
+  .sec-tag { color: var(--stone); }
+  .value-chevron {
+    margin-left: auto; color: var(--sand); transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .value-card.open .value-chevron { transform: rotate(180deg); }
+  .value-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+    border-top: 1px solid transparent;
+  }
+  .value-card.open .value-body {
+    max-height: 600px;
+    border-top-color: var(--warm);
+  }
+  .value-content { padding: 14px 16px 16px; }
+  .value-def { font-size: 13px; color: var(--stone); line-height: 1.6; font-weight: 300; margin-bottom: 12px; }
+  .value-rule {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12px; color: var(--forest); font-weight: 500;
+    padding: 7px 10px; background: var(--warm); border-radius: 8px; margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .value-rule::before { content: '→'; color: var(--amber); flex-shrink: 0; font-size: 13px; }
+  .redflag {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12px; color: var(--rust); font-weight: 400;
+    padding: 7px 10px; background: #FFF0EE; border-radius: 8px; margin-top: 8px;
+    line-height: 1.4;
+  }
+  .redflag::before { content: '⚠'; flex-shrink: 0; font-size: 11px; }
+
+  /* Diagnostic */
+  .diagnostic-card {
+    margin: 0 16px 10px;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    cursor: pointer;
+  }
+  .diag-header {
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--forest);
+  }
+  .diag-header-title { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--cream); }
+  .diag-header-sub { font-size: 11px; color: var(--mist); font-weight: 300; margin-top: 2px; }
+  .diag-row {
+    padding: 10px 16px; display: grid; grid-template-columns: 1fr auto;
+    gap: 8px; border-bottom: 1px solid var(--warm); align-items: start;
+  }
+  .diag-row:last-child { border-bottom: none; }
+  .diag-feeling { font-size: 13px; color: var(--ink); font-weight: 500; font-style: italic; }
+  .diag-value { font-size: 11px; font-weight: 600; color: var(--forest); text-align: right; }
+  .diag-question { font-size: 12px; color: var(--stone); grid-column: 1/-1; font-weight: 300; line-height: 1.4; }
+
+  /* ── REVIEW TAB ── */
+  .review-card {
+    margin: 0 16px 12px;
+    background: var(--white);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .review-card-title {
+    font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600;
+    color: var(--ink); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .score-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  .score-label { font-size: 13px; color: var(--ink); font-weight: 500; width: 90px; flex-shrink: 0; }
+  .score-slider {
+    flex: 1; -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 2px; background: var(--sand); outline: none;
+    cursor: pointer;
+  }
+  .score-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--forest); cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+  }
+  .score-slider:active::-webkit-slider-thumb { transform: scale(1.2); }
+  .score-val {
+    font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700;
+    color: var(--forest); width: 28px; text-align: right;
+  }
+  .review-question { margin-bottom: 12px; }
+  .review-q-label { font-size: 12px; color: var(--stone); margin-bottom: 6px; font-weight: 400; line-height: 1.4; }
+  .review-textarea {
+    width: 100%; border: 1.5px solid var(--sand); border-radius: 10px;
+    padding: 10px 12px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+    color: var(--ink); background: var(--cream); resize: none; outline: none;
+    transition: border-color 0.2s; line-height: 1.5; font-weight: 300;
+  }
+  .review-textarea:focus { border-color: var(--sage); }
+  .save-btn {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: var(--forest); color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px;
+    margin-top: 4px;
+  }
+  .save-btn:active { transform: scale(0.98); background: var(--moss); }
+  .saved-toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--forest); color: var(--cream); padding: 10px 20px;
+    border-radius: 20px; font-size: 13px; font-weight: 500;
+    opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100;
+    white-space: nowrap;
+  }
+  .saved-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* History */
+  .history-entry {
+    border-left: 3px solid var(--mist); padding-left: 12px; margin-bottom: 16px;
+  }
+  .history-date { font-size: 11px; color: var(--light-stone); letter-spacing: 0.5px; margin-bottom: 6px; }
+  .history-scores { display: flex; flex-wrap: wrap; gap: 6px; }
+  .history-score-chip {
+    font-size: 11px; padding: 3px 8px; border-radius: 10px;
+    background: var(--warm); color: var(--stone); font-weight: 500;
+  }
+  .history-score-chip.high { background: var(--greenLight, #D5F0E3); color: var(--forest); }
+
+  /* ── RULES BANNER ── */
+  .rules-banner {
+    margin: 0 16px 10px;
+    background: var(--forest);
+    border-radius: 14px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rules-banner::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,132,58,0.3) 0%, transparent 70%);
+  }
+  .rules-title {
+    font-family: 'Playfair Display', serif; font-size: 14px; color: var(--amber-light);
+    margin-bottom: 10px; letter-spacing: 0.3px;
+  }
+  .rule-line {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12px; color: var(--mist); line-height: 1.5;
+    margin-bottom: 6px; font-weight: 300;
+  }
+  .rule-arrow { color: var(--amber); flex-shrink: 0; font-size: 13px; font-weight: 600; }
+
+  /* Confetti burst for completion */
+  @keyframes pop { 0% { transform: scale(0.8); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop 0.3s cubic-bezier(0.4,0,0.2,1); }
+
+  /* ── VALUES STACK ── */
+  .values-stack { padding: 0 16px; margin-bottom: 10px; }
+  .vstack-card {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px; border-radius: 12px; margin-bottom: 8px;
+    background: var(--white); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border-left: 3px solid var(--sage);
+  }
+  .vstack-card.core { border-left-color: var(--forest); }
+  .vstack-card.sec { border-left-color: var(--sand); }
+  .vstack-num {
+    font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+    color: var(--sand); flex-shrink: 0; width: 20px; text-align: center; line-height: 1.2;
+  }
+  .vstack-card.core .vstack-num { color: var(--sage); }
+  .vstack-body { flex: 1; min-width: 0; }
+  .vstack-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+  .vstack-def { font-size: 12px; color: var(--stone); line-height: 1.5; font-weight: 300; }
+  .vstack-badge {
+    font-size: 9px; letter-spacing: 1px; font-weight: 700;
+    padding: 2px 6px; border-radius: 6px; background: var(--forest);
+    color: var(--cream); flex-shrink: 0; align-self: flex-start; margin-top: 2px;
+  }
+  .vstack-badge.sec-badge { background: var(--sand); color: var(--stone); }
+
+  /* ── DRAIN CARDS ── */
+  .drain-card {
+    margin: 0 16px 10px;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .drain-header {
+    padding: 14px 14px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+  }
+  .drain-icon { font-size: 22px; width: 38px; text-align: center; flex-shrink: 0; }
+  .drain-body { flex: 1; min-width: 0; }
+  .drain-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .drain-sub { font-size: 11px; color: var(--light-stone); font-weight: 300; margin-top: 2px; }
+  .drain-chevron { color: var(--sand); flex-shrink: 0; transition: transform 0.3s; }
+  .drain-card.open .drain-chevron { transform: rotate(180deg); }
+  .drain-content {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+    border-top: 1px solid transparent;
+  }
+  .drain-card.open .drain-content { max-height: 400px; border-top-color: var(--warm); }
+  .drain-diagnosis {
+    padding: 12px 14px 8px;
+    font-size: 12px; color: var(--stone); line-height: 1.6; font-weight: 300;
+  }
+  .drain-fix-label {
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--amber); font-weight: 600; padding: 0 14px 4px;
+  }
+  .drain-fix {
+    font-size: 12px; color: var(--ink); line-height: 1.6;
+    padding: 0 14px 12px; font-weight: 400;
+  }
+
+  /* ── ENERGY CHIPS ── */
+  .energy-grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; margin-bottom: 12px; }
+  .energy-chip {
+    padding: 8px 12px; border-radius: 20px;
+    background: var(--white); border: 1.5px solid var(--sand);
+    font-size: 12px; font-weight: 500; color: var(--stone);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .energy-chip:active { transform: scale(0.95); }
+  .energy-chip-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; border-radius: 9px;
+    background: rgba(255,255,255,0.25); color: white;
+    font-size: 11px; font-weight: 700; margin-left: 4px; padding: 0 4px;
+  }
+  .energy-chip.flagged .energy-chip-count { background: rgba(255,255,255,0.35); }
+  .drain-pts { font-size: 10px; color: var(--red-soft); font-weight: 600; margin-left: 3px; }
+  .energy-chip.flagged {
+    background: #FFF3E8; border-color: var(--amber); color: var(--amber);
+  }
+  .drain-insight {
+    background: var(--forest); border-radius: 12px; padding: 14px 16px;
+    font-size: 13px; color: var(--mist); line-height: 1.6; font-weight: 300;
+  }
+  .drain-insight strong { color: var(--amber-light); }
+
+
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: var(--light-stone); font-size: 14px; font-weight: 300;
+  }
+  .empty-state .big { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── EVENING CHECK-IN ── */
+  .evening-card { margin: 0 16px 10px; background: var(--white); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .evening-header { background: var(--forest); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .evening-title { font-family: "Playfair Display", serif; font-size: 15px; font-weight: 600; color: var(--amber-light); }
+  .evening-sub { font-size: 11px; color: var(--mist); font-weight: 300; }
+  .eve-questions { padding: 12px 14px 0; }
+  .eve-q { margin-bottom: 14px; }
+  .eve-q-label { font-size: 12px; color: var(--stone); font-weight: 400; margin-bottom: 7px; line-height: 1.4; }
+  .eve-taps { display: flex; gap: 6px; }
+  .eve-tap { flex: 1; padding: 7px 2px; border-radius: 8px; background: var(--warm); border: 1.5px solid transparent; font-size: 11px; font-weight: 500; color: var(--stone); text-align: center; cursor: pointer; transition: all 0.2s; line-height: 1.3; }
+  .eve-tap:active { transform: scale(0.96); }
+  .eve-tap.selected-yes { background: #D5F0E3; border-color: var(--sage); color: var(--forest); }
+  .eve-tap.selected-mostly { background: var(--amber-light); border-color: var(--amber); color: #8a5a1a; }
+  .eve-tap.selected-no { background: #FAE0E0; border-color: #C44A3A; color: #C44A3A; }
+  .eve-textarea { width: 100%; border: 1.5px solid var(--sand); border-radius: 10px; padding: 9px 12px; font-family: "DM Sans", sans-serif; font-size: 13px; color: var(--ink); background: var(--cream); resize: none; outline: none; transition: border-color 0.2s; line-height: 1.5; font-weight: 300; }
+  .eve-textarea:focus { border-color: var(--sage); }
+  .eve-done-btn { margin: 12px 14px 14px; padding: 12px; border-radius: 10px; background: var(--forest); color: var(--cream); font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 500; text-align: center; cursor: pointer; transition: all 0.2s; }
+  .eve-done-btn:active { transform: scale(0.98); background: var(--moss); }
+
+  /* ── WEEK COUNTER ── */
+  .week-counter { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .wc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sand); transition: background 0.2s; cursor: pointer; flex-shrink: 0; }
+  .wc-dot.filled { background: var(--sage); }
+  .week-item.done .wc-dot.filled { background: var(--sage); }
+  .wc-label { font-size: 11px; color: var(--light-stone); font-weight: 400; }
+
+  /* ── PRIORITY CARD ── */
+  .priority-card {
+    margin: 0 16px 10px;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid transparent;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .priority-card.has-items { border-color: var(--sage); background: var(--warm); }
+  .priority-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; cursor: pointer;
+  }
+  .priority-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1);
+    padding: 0 14px;
+  }
+  .priority-body.open { max-height: 200px; padding: 0 14px 12px; }
+  .priority-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .priority-check-btn {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--sand); flex-shrink: 0;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .priority-check-btn.done {
+    background: var(--sage); border-color: var(--sage);
+  }
+  .priority-check-btn.done::after {
+    content: '';
+    display: block; width: 10px; height: 7px;
+    border-left: 2px solid white; border-bottom: 2px solid white;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+  .priority-input {
+    flex: 1; border: none; border-bottom: 1.5px solid var(--sand);
+    padding: 5px 2px; font-family: "DM Sans", sans-serif;
+    font-size: 13px; color: var(--ink); background: transparent;
+    outline: none; transition: border-color 0.2s; font-weight: 400;
+  }
+  .priority-input:focus { border-bottom-color: var(--sage); }
+  .priority-input.done-text {
+    text-decoration: line-through; color: var(--light-stone);
+  }
+
+  /* ── SAVE INDICATOR ── */
+  #saveIndicator {
+    position: fixed; top: 12px; right: 12px; z-index: 999;
+    background: var(--sage); color: white;
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; letter-spacing: 0.5px;
+  }
+  #saveIndicator.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="saveIndicator">SAVED</div>
+
+  <!-- HEADER -->
+  <div class="header" id="mainHeader">
+    <div class="header-top">
+      <div>
+        <div class="header-title">Taylor's Life OS</div>
+        <div class="header-sub">Daily · Weekly · Monthly</div>
+      </div>
+      <div class="header-date">
+        <span id="dayName"></span>
+        <strong id="dateNum"></strong>
+      </div>
+    </div>
+    <div class="progress-ring-wrap">
+      <div class="ring-container">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle class="ring-bg" cx="26" cy="26" r="22"/>
+          <circle class="ring-fill" id="ringFill" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/>
+        </svg>
+        <div class="ring-num" id="ringNum">0</div>
+      </div>
+      <div class="ring-label">
+        <strong id="ringLabel">Daily anchors</strong>
+        <span id="ringStatus">Tap to check off your day</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VITALITY GAUGE -->
+  <div class="health-bar-wrap">
+    <div class="health-bar-top">
+      <div class="health-bar-label">Alignment health</div>
+      <div class="health-bar-pct" id="healthPct">—</div>
+    </div>
+    <div class="health-bar-outer">
+      <div class="health-bar-fill" id="healthFill" style="width:0%"></div>
+    </div>
+    <div class="health-bar-status" id="healthStatus"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+      <div id="syncStatus" style="font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:0.04em;">Sync: checking...</div>
+      <button onclick="testSync()" style="font-size:10px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:none;border-radius:4px;padding:3px 8px;cursor:pointer;">Test sync</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TODAY TAB -->
+    <div class="tab-panel active" id="tab-today">
+      <div class="section-label">Daily Non-Negotiables</div>
+
+      <div class="priority-card" id="h-intention">
+        <div class="priority-header" onclick="togglePriorities()">
+          <div class="habit-icon" id="p-icon">🎯</div>
+          <div class="habit-body">
+            <div class="habit-title">Morning Intention</div>
+            <div class="habit-desc" id="p-desc">Write 3 realistic priorities for today</div>
+          </div>
+          <div class="habit-check" id="p-check">
+            <svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2,7 5.5,10.5 12,3"/>
+            </svg>
+          </div>
+        </div>
+        <div class="priority-body" id="priorityBody">
+          <div class="priority-row">
+            <div class="priority-check-btn" id="pc-0" onclick="togglePriority(0)"></div>
+            <input class="priority-input" id="pi-0" type="text" placeholder="Priority 1..." oninput="savePriorities()" maxlength="80">
+          </div>
+          <div class="priority-row">
+            <div class="priority-check-btn" id="pc-1" onclick="togglePriority(1)"></div>
+            <input class="priority-input" id="pi-1" type="text" placeholder="Priority 2..." oninput="savePriorities()" maxlength="80">
+          </div>
+          <div class="priority-row">
+            <div class="priority-check-btn" id="pc-2" onclick="togglePriority(2)"></div>
+            <input class="priority-input" id="pi-2" type="text" placeholder="Priority 3..." oninput="savePriorities()" maxlength="80">
+          </div>
+        </div>
+      </div>
+
+      <div class="habit-card" id="h-mindfulness" onclick="toggleHabit('mindfulness')">
+        <div class="habit-icon">🧘</div>
+        <div class="habit-body">
+          <div class="habit-title">Mindfulness</div>
+          <div class="habit-desc">5–10 min · breathing, stillness, awareness</div>
+        </div>
+        <div class="habit-check">
+          <svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2,7 5.5,10.5 12,3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="habit-card" id="h-kids" onclick="toggleHabit('kids')">
+        <div class="habit-icon">👦</div>
+        <div class="habit-body">
+          <div class="habit-title">Real Moment with Kids</div>
+          <div class="habit-desc">One genuine exchange with each child</div>
+        </div>
+        <div class="habit-check">
+          <svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2,7 5.5,10.5 12,3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="habit-card" id="h-outdoor" onclick="toggleHabit('outdoor')">
+        <div class="habit-icon">🌿</div>
+        <div class="habit-body">
+          <div class="habit-title">Outdoor / Physical Reset</div>
+          <div class="habit-desc">Minimum 20 min · walk, run, ride, anything outside</div>
+        </div>
+        <div class="habit-check">
+          <svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2,7 5.5,10.5 12,3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="habit-card" id="h-nophone" onclick="toggleHabit('nophone')">
+        <div class="habit-icon">📵</div>
+        <div class="habit-body">
+          <div class="habit-title">No Phone After 10pm</div>
+          <div class="habit-desc">Protect reading window · book beats scroll</div>
+        </div>
+        <div class="habit-check">
+          <svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2,7 5.5,10.5 12,3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="habit-card" id="h-workblock" onclick="toggleHabit('workblock')">
+        <div class="habit-icon">🧱</div>
+        <div class="habit-body">
+          <div class="habit-title">Protected Work Block</div>
+          <div class="habit-desc">1 hr single-task · priorities first, inbox second</div>
+        </div>
+        <div class="habit-check">
+          <svg viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2,7 5.5,10.5 12,3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="section-label">Shoot Counter</div>
+
+      <div class="shoot-counter" id="shootCounter">
+        <div class="shoot-header">
+          <div>
+            <div class="shoot-title">Shoots This Week</div>
+            <div style="font-size:11px;color:var(--light-stone);font-weight:300;">Ceiling: 3 per week</div>
+          </div>
+          <div class="shoot-badge" id="shootBadge">0</div>
+        </div>
+        <div class="shoot-dots" id="shootDots">
+          <div class="shoot-dot" id="dot1"></div>
+          <div class="shoot-dot" id="dot2"></div>
+          <div class="shoot-dot" id="dot3"></div>
+          <div class="shoot-dot" id="dot4"></div>
+          <div class="shoot-dot" id="dot5"></div>
+          <div class="shoot-dot" id="dot6"></div>
+          <div class="shoot-dot" id="dot7"></div>
+        </div>
+        <div class="shoot-controls">
+          <button class="shoot-btn shoot-btn-minus" onclick="changeShoot(-1)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="7" width="10" height="2" rx="1"/></svg>
+            Remove
+          </button>
+          <button class="shoot-btn shoot-btn-plus" onclick="changeShoot(1)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 3a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H9v3a1 1 0 0 1-2 0V9H4a1 1 0 0 1 0-2h3V4a1 1 0 0 1 1-1z"/></svg>
+            Add Shoot
+          </button>
+        </div>
+        <div id="shootMsg"></div>
+      </div>
+
+
+
+      <!-- EVENING CHECK-IN -->
+      <div class="section-label">Evening Check-In</div>
+      <div class="evening-card" id="eveningCard">
+        <div class="evening-header">
+          <div class="evening-title">End of Day</div>
+          <div class="evening-sub">2 minutes · honest, not perfect</div>
+        </div>
+        <div class="eve-questions">
+          <div class="eve-q">
+            <div class="eve-q-label">Was I present today — or just going through the motions?</div>
+            <div class="eve-taps" id="eq-present">
+              <div class="eve-tap" onclick="tapEve('present','yes')">✓ Present</div>
+              <div class="eve-tap" onclick="tapEve('present','mostly')">~ Mostly</div>
+              <div class="eve-tap" onclick="tapEve('present','no')">✗ Distracted</div>
+            </div>
+          </div>
+          <div class="eve-q">
+            <div class="eve-q-label">Did I show up for the people I love — or just manage them?</div>
+            <div class="eve-taps" id="eq-connection">
+              <div class="eve-tap" onclick="tapEve('connection','yes')">✓ Showed up</div>
+              <div class="eve-tap" onclick="tapEve('connection','mostly')">~ Partially</div>
+              <div class="eve-tap" onclick="tapEve('connection','no')">✗ Managed</div>
+            </div>
+          </div>
+          <div class="eve-q">
+            <div class="eve-q-label">Did I protect my margin today?</div>
+            <div class="eve-taps" id="eq-margin">
+              <div class="eve-tap" onclick="tapEve('margin','yes')">✓ Yes</div>
+              <div class="eve-tap" onclick="tapEve('margin','mostly')">~ Somewhat</div>
+              <div class="eve-tap" onclick="tapEve('margin','no')">✗ Overloaded</div>
+            </div>
+          </div>
+          <div class="eve-q">
+            <div class="eve-q-label">One thing I'm grateful for right now.</div>
+            <textarea class="eve-textarea" id="eve-gratitude" placeholder="Even something small..." rows="2" oninput="saveEveText()"></textarea>
+          </div>
+          <div class="eve-q">
+            <div class="eve-q-label">One thing I want to do differently tomorrow.</div>
+            <textarea class="eve-textarea" id="eve-tomorrow" placeholder="Just one thing..." rows="2" oninput="saveEveText()"></textarea>
+          </div>
+        </div>
+        <div class="eve-done-btn" onclick="closeDay()">Close the Day</div>
+      </div>
+
+      <div class="section-label">Recent Days</div>
+      <div id="dayHistory" style="padding: 0 16px 20px;"></div>
+
+    </div>
+
+    <!-- WEEKLY TAB -->
+    <div class="tab-panel" id="tab-weekly">
+      <div class="section-label">Weekly Anchors</div>
+
+      <div class="week-item" id="w-strength">
+        <div class="week-emoji">💪</div>
+        <div class="week-body">
+          <div class="week-title">Strength Training</div>
+          <div class="week-freq">3× target · hangboard + bodyweight</div>
+          <div class="week-counter">
+            <div class="wc-dot" id="wc-strength-0" onclick="countWeek('strength',3,0)"></div>
+            <div class="wc-dot" id="wc-strength-1" onclick="countWeek('strength',3,1)"></div>
+            <div class="wc-dot" id="wc-strength-2" onclick="countWeek('strength',3,2)"></div>
+            <div class="wc-label" id="wcl-strength">0 / 3</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="week-item" id="w-outdoor">
+        <div class="week-emoji">🏔</div>
+        <div class="week-body">
+          <div class="week-title">Long Outdoor Block</div>
+          <div class="week-freq">1× target · 90+ min · trail run, bike, surf, hike</div>
+          <div class="week-counter">
+            <div class="wc-dot" id="wc-outdoor-0" onclick="countWeek('outdoor',2,0)"></div>
+            <div class="wc-dot" id="wc-outdoor-1" onclick="countWeek('outdoor',2,1)"></div>
+            <div class="wc-label" id="wcl-outdoor">0 / 2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="week-item" id="w-wife">
+        <div class="week-emoji">💬</div>
+        <div class="week-body">
+          <div class="week-title">Wife Connection</div>
+          <div class="week-freq">2× walks target · one daily appreciation</div>
+          <div class="week-counter">
+            <div class="wc-dot" id="wc-wife-0" onclick="countWeek('wife',2,0)"></div>
+            <div class="wc-dot" id="wc-wife-1" onclick="countWeek('wife',2,1)"></div>
+            <div class="wc-label" id="wcl-wife">0 / 2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="week-item" id="w-friend">
+        <div class="week-emoji">🤝</div>
+        <div class="week-body">
+          <div class="week-title">Friend Connection</div>
+          <div class="week-freq">Biweekly · real conversation, not logistics</div>
+          <div class="week-counter">
+            <div class="wc-dot" id="wc-friend-0" onclick="countWeek('friend',2,0)"></div>
+            <div class="wc-dot" id="wc-friend-1" onclick="countWeek('friend',2,1)"></div>
+            <div class="wc-label" id="wcl-friend">0 / 2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Monthly — Kids</div>
+      <div class="kid-grid">
+        <div class="kid-card" id="k-paige" onclick="toggleKid('paige')">
+          <div class="kid-emoji">👧</div>
+          <div class="kid-name">Paige</div>
+          <div class="kid-age">Age 11</div>
+          <div class="kid-status" id="ks-paige">One-on-one</div>
+        </div>
+        <div class="kid-card" id="k-owen" onclick="toggleKid('owen')">
+          <div class="kid-emoji">🧒</div>
+          <div class="kid-name">Owen</div>
+          <div class="kid-age">Age 9</div>
+          <div class="kid-status" id="ks-owen">One-on-one</div>
+        </div>
+        <div class="kid-card" id="k-hunter" onclick="toggleKid('hunter')">
+          <div class="kid-emoji">🧒</div>
+          <div class="kid-name">Hunter</div>
+          <div class="kid-age">Age 7</div>
+          <div class="kid-status" id="ks-hunter">One-on-one</div>
+        </div>
+      </div>
+
+      <div class="section-label">Monthly Anchors</div>
+
+      <div class="week-item" id="w-friday">
+        <div class="week-emoji">🌅</div>
+        <div class="week-body">
+          <div class="week-title">Personal Friday</div>
+          <div class="week-freq">2× monthly · every other Friday · guard fiercely</div>
+          <div class="week-counter">
+            <div class="wc-dot" id="wc-friday-0" onclick="countMonth('friday',2,0)"></div>
+            <div class="wc-dot" id="wc-friday-1" onclick="countMonth('friday',2,1)"></div>
+            <div class="wc-label" id="wcl-friday">0 / 2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="week-item" id="w-dads" onclick="toggleWeek('dads')">
+        <div class="week-emoji">🏕</div>
+        <div class="week-body">
+          <div class="week-title">Dad + Son Outdoor Group</div>
+          <div class="week-freq">1× monthly · Friday or Saturday</div>
+        </div>
+        <div class="week-toggle"></div>
+      </div>
+
+      <div class="week-item" id="w-bizreview" onclick="toggleWeek('bizreview')">
+        <div class="week-emoji">💼</div>
+        <div class="week-body">
+          <div class="week-title">Business Review</div>
+          <div class="week-freq">Monthly · revenue vs $10k, shoot mix, VA progress</div>
+        </div>
+        <div class="week-toggle"></div>
+      </div>
+    </div>
+
+    <!-- VALUES TAB -->
+    <div class="tab-panel" id="tab-values">
+
+      <div class="section-label">Core Values</div>
+
+      <div class="value-card" id="vc-integrity" onclick="toggleValue('integrity')">
+        <div class="value-header">
+          <div class="value-badge" style="background:#E8F5EE;">🧭</div>
+          <div>
+            <div class="value-name">Integrity</div>
+            <div class="value-tag core-tag">Core · #1</div>
+          </div>
+          <svg class="value-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,7 9,12 14,7"/></svg>
+        </div>
+        <div class="value-body">
+          <div class="value-content">
+            <div class="value-def">Living undivided — coherence between what I believe, who I am, and how I live. I cannot split into a public self that performs and a private self that actually believes differently.</div>
+            <div class="value-rule">I can withhold. I cannot pretend.</div>
+            <div class="value-rule">Do not preserve peace by betraying integrity.</div>
+            <div class="redflag">Nodding along to things I don't believe · performing emotions I don't feel · rationalizing a decision I know is wrong</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="value-card" id="vc-connection" onclick="toggleValue('connection')">
+        <div class="value-header">
+          <div class="value-badge" style="background:#FFF0E8;">❤️</div>
+          <div>
+            <div class="value-name">Connection</div>
+            <div class="value-tag core-tag">Core · #2</div>
+          </div>
+          <svg class="value-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,7 9,12 14,7"/></svg>
+        </div>
+        <div class="value-body">
+          <div class="value-content">
+            <div class="value-def">Being genuinely known and knowing others. Not being liked or socially present — real depth, mutual truth-telling. The Owen Mirror: am I the wise and present father, or distracted and harsh?</div>
+            <div class="value-rule">Do not confuse comfort with love.</div>
+            <div class="value-rule">Gratitude matters more than performance.</div>
+            <div class="redflag">Physically present but emotionally absent · family life reduced to logistics · no meaningful conversations for an extended stretch</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="value-card" id="vc-autonomy" onclick="toggleValue('autonomy')">
+        <div class="value-header">
+          <div class="value-badge" style="background:#E8F0F5;">🌬</div>
+          <div>
+            <div class="value-name">Autonomy</div>
+            <div class="value-tag core-tag">Core · #3</div>
+          </div>
+          <svg class="value-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,7 9,12 14,7"/></svg>
+        </div>
+        <div class="value-body">
+          <div class="value-content">
+            <div class="value-def">Freedom from control, rigid schedules, and constraint. Open time, adventure, room to go where the wind blows. When autonomy collapses, so does my patience and ability to love well.</div>
+            <div class="value-rule">Do not confuse withdrawal with freedom.</div>
+            <div class="value-rule">Protect autonomy so sacrifice doesn't become resentment.</div>
+            <div class="redflag">Feeling trapped, overcommitted · no outdoor time for 3+ days · evenings fully booked with no breathing room · resentment creeping toward people I love</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Secondary Values</div>
+
+      <div class="value-card" id="vc-vitality" onclick="toggleValue('vitality')">
+        <div class="value-header">
+          <div class="value-badge" style="background:#E8F5EE;">🌿</div>
+          <div>
+            <div class="value-name">Vitality</div>
+            <div class="value-tag sec-tag">Secondary · #4</div>
+          </div>
+          <svg class="value-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,7 9,12 14,7"/></svg>
+        </div>
+        <div class="value-body">
+          <div class="value-content">
+            <div class="value-def">Physical aliveness through outdoor challenge, movement, and solitude in nature. Not a preference — a fundamental restoration mechanism. One good hike can change an entire week.</div>
+            <div class="value-rule">Restore margin and vitality before moralizing yourself.</div>
+            <div class="redflag">No meaningful outdoor time for 3+ days · treating restoration as something to earn · chronic low energy or flatness</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="value-card" id="vc-mastery" onclick="toggleValue('mastery')">
+        <div class="value-header">
+          <div class="value-badge" style="background:#F5F0E8;">⚒️</div>
+          <div>
+            <div class="value-name">Mastery</div>
+            <div class="value-tag sec-tag">Secondary · #6</div>
+          </div>
+          <svg class="value-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,7 9,12 14,7"/></svg>
+        </div>
+        <div class="value-body">
+          <div class="value-content">
+            <div class="value-def">Doing things with genuine skill, care, and earned competence. A few things done well beats many things done halfway. Never let mastery become an excuse for absence.</div>
+            <div class="value-rule">Excellence matters — never at the expense of gratitude.</div>
+            <div class="redflag">Work quality dominating mental bandwidth at the expense of relationships · irritability when standards aren't met · bleeding into relational tone</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="value-card" id="vc-presence" onclick="toggleValue('presence')">
+        <div class="value-header">
+          <div class="value-badge" style="background:#F0EEF8;">✨</div>
+          <div>
+            <div class="value-name">Presence</div>
+            <div class="value-tag sec-tag">Secondary · #7</div>
+          </div>
+          <svg class="value-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,7 9,12 14,7"/></svg>
+        </div>
+        <div class="value-body">
+          <div class="value-content">
+            <div class="value-def">Being aware and present enough to appreciate life. Not just mindfulness for its own sake — wonder and appreciation are the goal. Gratitude is a discipline of attention.</div>
+            <div class="value-rule">Gratitude is a practice of attention. The reward is contentment.</div>
+            <div class="redflag">Moving through days without noticing what's in them · numbness or flatness · going through motions without feeling alive to them</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Diagnostic Tool</div>
+      <div class="diagnostic-card">
+        <div class="diag-header">
+          <div>
+            <div class="diag-header-title">When Something Feels Off</div>
+            <div class="diag-header-sub">Find your feeling · name the value · ask the question</div>
+          </div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Fake / performing</div>
+          <div class="diag-value">Integrity</div>
+          <div class="diag-question">Am I pretending to believe or feel something I don't? What am I afraid happens if I'm honest?</div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Trapped / resentful</div>
+          <div class="diag-value">Autonomy</div>
+          <div class="diag-question">What has been claimed that should still be mine? When did I last have unscheduled time?</div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Depleted / flat</div>
+          <div class="diag-value">Vitality</div>
+          <div class="diag-question">When was my last outdoor reset? Am I treating restoration as a luxury?</div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Lonely / unseen</div>
+          <div class="diag-value">Connection</div>
+          <div class="diag-question">When did I last have a real conversation — not logistics? Do I feel genuinely known?</div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Irritable / harsh</div>
+          <div class="diag-value">Autonomy + Vitality</div>
+          <div class="diag-question">Am I depleted? Restore first. Address the behavior second. In that order.</div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Numb / ungrateful</div>
+          <div class="diag-value">Presence</div>
+          <div class="diag-question">What is actually good right now that I'm not seeing? What would it take to appreciate this moment?</div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Hollow / going through motions</div>
+          <div class="diag-value">Presence + Integrity</div>
+          <div class="diag-question">Am I living or performing? What would it look like to show up as myself today?</div>
+        </div>
+        <div class="diag-row">
+          <div class="diag-feeling">Proud / defensive</div>
+          <div class="diag-value">Being Right</div>
+          <div class="diag-question">Am I protecting truth — or protecting my image? Can I be wrong about this?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAINS TAB -->
+    <div class="tab-panel" id="tab-drains">
+
+      <div class="section-label">Your Known Drains</div>
+      <div style="padding:0 16px 4px;">
+        <div style="font-size:12px;color:var(--stone);line-height:1.6;font-weight:300;">
+          These are the specific patterns your values doc names as hijackers. Awareness is the first step. Friction design is the fix — make the drain harder, make the good thing easier.
+        </div>
+      </div>
+
+      <div class="drain-card" id="drain-rabbitholes">
+        <div class="drain-header" onclick="toggleDrain('rabbitholes')">
+          <div class="drain-icon">🕳</div>
+          <div class="drain-body">
+            <div class="drain-title">Curiosity Rabbit Holes</div>
+            <div class="drain-sub">Theology · AI · fact-checking · virtue tests</div>
+          </div>
+          <svg class="drain-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,6 8,10 12,6"/></svg>
+        </div>
+        <div class="drain-content">
+          <div class="drain-diagnosis">This is your <strong>Novelty + Being Right</strong> competing values running without a container. The curiosity isn't the problem — the timing is.</div>
+          <div class="drain-fix-label">The Fix</div>
+          <div class="drain-fix">Keep a "rabbit hole list" — when curiosity strikes during a work block, write it down instead of chasing it. Visit the list only during a designated slot (after 4pm or on Fridays). The urge gets honored, the work block stays intact.</div>
+          <div class="drain-fix-label">Friction Design</div>
+          <div class="drain-fix">When you open a new tab during work, ask: <em>is this on my 3 priorities?</em> If not, add it to the rabbit hole list and close the tab.</div>
+        </div>
+      </div>
+
+      <div class="drain-card" id="drain-inbox">
+        <div class="drain-header" onclick="toggleDrain('inbox')">
+          <div class="drain-icon">📬</div>
+          <div class="drain-body">
+            <div class="drain-title">Inbox Reactivity</div>
+            <div class="drain-sub">Multiple windows · 3-5 tasks at once · fire-fighting</div>
+          </div>
+          <svg class="drain-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,6 8,10 12,6"/></svg>
+        </div>
+        <div class="drain-content">
+          <div class="drain-diagnosis">This drains <strong>Mastery + Autonomy</strong>. You feel busy but nothing gets done well. Reactive inbox mode is borrowed time — you're serving others' priorities at the cost of your own.</div>
+          <div class="drain-fix-label">The Fix</div>
+          <div class="drain-fix">Batch email to two windows only: 9–9:30am (after work block) and 4–4:30pm. Outside those windows — inbox is closed. Not minimized. Closed.</div>
+          <div class="drain-fix-label">Friction Design</div>
+          <div class="drain-fix">Do your 1-hour protected work block BEFORE opening email in the morning. The sequence matters: priorities first, inbox second. Never the reverse.</div>
+        </div>
+      </div>
+
+      <div class="drain-card" id="drain-doomscroll">
+        <div class="drain-header" onclick="toggleDrain('doomscroll')">
+          <div class="drain-icon">📱</div>
+          <div class="drain-body">
+            <div class="drain-title">Doom Scroll + News</div>
+            <div class="drain-sub">Late night · rabbit holes · endless feed</div>
+          </div>
+          <svg class="drain-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,6 8,10 12,6"/></svg>
+        </div>
+        <div class="drain-content">
+          <div class="drain-diagnosis">Drains <strong>Presence + Vitality</strong>. You already know the book is better. The issue isn't discipline — it's that the phone is the easier choice when you're tired.</div>
+          <div class="drain-fix-label">The Fix</div>
+          <div class="drain-fix">Charge your phone outside the bedroom. Full stop. The book is on the nightstand. The phone is not in the room. The decision gets made once, not every night by an exhausted version of you.</div>
+          <div class="drain-fix-label">Friction Design</div>
+          <div class="drain-fix">No phone after 10pm is already your anchor. The physical environment change (phone outside bedroom) makes this automatic instead of a daily willpower battle.</div>
+        </div>
+      </div>
+
+      <div class="drain-card" id="drain-podcasts">
+        <div class="drain-header" onclick="toggleDrain('podcasts')">
+          <div class="drain-icon">🎙</div>
+          <div class="drain-body">
+            <div class="drain-title">Podcast Overconsumption</div>
+            <div class="drain-sub">Input without action · passive stimulation</div>
+          </div>
+          <svg class="drain-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,6 8,10 12,6"/></svg>
+        </div>
+        <div class="drain-content">
+          <div class="drain-diagnosis">Triggers <strong>Novelty + Being Right</strong>. Podcasts feel productive but are often just stimulation. The question is whether you're consuming to learn or to avoid silence — and whether you act on anything you hear.</div>
+          <div class="drain-fix-label">The Fix</div>
+          <div class="drain-fix">Podcasts are allowed during physical activity only — walks, drives, strength sessions. Sitting still and listening is a rabbit hole in disguise. Movement + audio = efficient. Seated + audio = avoidance.</div>
+          <div class="drain-fix-label">Friction Design</div>
+          <div class="drain-fix">One rule: if you can't move while listening, it can wait. This naturally limits consumption to actual useful contexts.</div>
+        </div>
+      </div>
+
+      <div class="drain-card" id="drain-scarcity">
+        <div class="drain-header" onclick="toggleDrain('scarcity')">
+          <div class="drain-icon">📷</div>
+          <div class="drain-body">
+            <div class="drain-title">Scarcity Shoot-Taking</div>
+            <div class="drain-sub">Taking every job · fear of slow weeks</div>
+          </div>
+          <svg class="drain-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,6 8,10 12,6"/></svg>
+        </div>
+        <div class="drain-content">
+          <div class="drain-diagnosis">Drains everything — <strong>Autonomy, Connection, Vitality, Mastery</strong>. Taking the 4th shoot doesn't feel like a violation in the moment. It always is.</div>
+          <div class="drain-fix-label">The Fix</div>
+          <div class="drain-fix">The shoot counter in Today is your gate. At 3, you ask: what am I trading away? The answer is your margin, your outdoor reset, and your presence with your kids. Name it, then decide.</div>
+          <div class="drain-fix-label">The Math</div>
+          <div class="drain-fix">At $1,600/recommended package, 6-7 shoots hits your $10k target. You don't need volume. You need rate discipline and commercial growth. The scarcity feeling is a lie the math can disprove.</div>
+        </div>
+      </div>
+
+      <div class="drain-card" id="drain-moods">
+        <div class="drain-header" onclick="toggleDrain('moods')">
+          <div class="drain-icon">🌊</div>
+          <div class="drain-body">
+            <div class="drain-title">Reactive to Others' Moods</div>
+            <div class="drain-sub">Absorbing tension · peace-keeping at cost of integrity</div>
+          </div>
+          <svg class="drain-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4,6 8,10 12,6"/></svg>
+        </div>
+        <div class="drain-content">
+          <div class="drain-diagnosis">This is your <strong>Peace/Harmony</strong> competing value. Your doc names it clearly: false peace is just conflict deferred, with interest. Absorbing others' moods drains Autonomy and Integrity simultaneously.</div>
+          <div class="drain-fix-label">The Fix</div>
+          <div class="drain-fix">Before reacting to someone's mood, pause and name what you're feeling. Is this theirs or mine? Am I adjusting because I choose to, or because I'm avoiding something? The pause is the intervention.</div>
+          <div class="drain-fix-label">The Rule</div>
+          <div class="drain-fix">Do not preserve peace by betraying integrity. You can be kind and honest at the same time. Peace that requires you to disappear isn't peace — it's suppression.</div>
+        </div>
+      </div>
+
+      <div class="section-label">Daily Energy Check</div>
+      <div style="padding: 0 16px 8px; font-size:12px; color:var(--stone); font-weight:300; line-height:1.6;">
+        Tap any drain you fell into today. No judgment — just awareness. Naming it is the first step.
+      </div>
+
+      <div class="energy-grid">
+        <div class="energy-chip" id="ec-doomscroll" onclick="bumpDrain('doomscroll')">📱 Doom scroll<span class="energy-chip-count" id="ec-count-doomscroll">0</span></div>
+        <div class="energy-chip" id="ec-moods" onclick="bumpDrain('moods')">🌊 Absorbed mood<span class="energy-chip-count" id="ec-count-moods">0</span></div>
+        <div class="energy-chip" id="ec-inbox" onclick="bumpDrain('inbox')">📬 Inbox reactive<span class="energy-chip-count" id="ec-count-inbox">0</span></div>
+        <div class="energy-chip" id="ec-podcasts" onclick="bumpDrain('podcasts')">🎙 Podcast drift<span class="energy-chip-count" id="ec-count-podcasts">0</span></div>
+        <div class="energy-chip" id="ec-rabbitholes" onclick="bumpDrain('rabbitholes')">🕳 Rabbit hole<span class="energy-chip-count" id="ec-count-rabbitholes">0</span></div>
+      </div>
+      <div style="padding: 0 16px 4px; font-size:11px; color:var(--stone);">Tap to count · tap chip again to add another · long-press to reset</div>
+
+      <div style="margin: 0 16px 20px;">
+        <div class="drain-insight" id="drainInsight" style="display:none;"></div>
+      </div>
+
+    </div>
+
+    <!-- REVIEW TAB -->
+    <div class="tab-panel" id="tab-review">
+      <div class="section-label">Weekly Review</div>
+
+      <div class="review-card">
+        <div class="review-card-title">📊 Values Score</div>
+        <div id="scoreRows"></div>
+      </div>
+
+      <div class="review-card">
+        <div class="review-card-title">🪞 Reflection</div>
+
+        <div class="review-question">
+          <div class="review-q-label">What collapsed first this week — margin, vitality, honest communication, or relational depth?</div>
+          <textarea class="review-textarea" id="q1" rows="2" placeholder="Be honest..."></textarea>
+        </div>
+
+        <div class="review-question">
+          <div class="review-q-label">Which version of you did your kids experience this week?</div>
+          <textarea class="review-textarea" id="q2" rows="2" placeholder="Wise and present, or distracted and harsh?"></textarea>
+        </div>
+
+        <div class="review-question">
+          <div class="review-q-label">Did life feel like meaning or management this week?</div>
+          <textarea class="review-textarea" id="q3" rows="2" placeholder="..."></textarea>
+        </div>
+
+        <div class="review-question">
+          <div class="review-q-label">What single value needs the most attention next week?</div>
+          <textarea class="review-textarea" id="q4" rows="2" placeholder="..."></textarea>
+        </div>
+
+        <button class="save-btn" onclick="saveReview()">Save Weekly Review</button>
+      </div>
+
+      <div class="review-card">
+        <div class="review-card-title">📖 Past Reviews</div>
+        <div id="historyList"><div class="empty-state"><div class="big">📋</div>No reviews yet.<br>Complete your first weekly review above.</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-today" onclick="switchTab('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-btn" id="nav-weekly" onclick="switchTab('weekly')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+      </svg>
+      <span>Weekly</span>
+    </button>
+    <button class="nav-btn" id="nav-values" onclick="switchTab('values')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span>Values</span>
+    </button>
+    <button class="nav-btn" id="nav-drains" onclick="switchTab('drains')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>Drains</span>
+    </button>
+    <button class="nav-btn" id="nav-review" onclick="switchTab('review')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      <span>Review</span>
+    </button>
+  </nav>
+
+</div>
+
+<div class="saved-toast" id="toast">✓ Review saved</div>
+
+<script>
+// ── STATE ──
+const TODAY_KEY = () => new Date().toISOString().slice(0,10);
+const WEEK_KEY = () => {
+  const d = new Date();
+  const day = d.getDay(); // 0=Sun, 1=Mon...
+  const diff = d.getDate() - day; // Sunday = start of week
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day).toISOString().slice(0,10);
+};
+const MONTH_KEY = () => new Date().toISOString().slice(0,7);
+
+// ── STORAGE: JSONBin + localStorage fallback ──
+// JSONBin stores everything as one JSON object — simple and reliable.
+// One bin = one document = all app data as { key: value, key: value, ... }
+const JBIN_API_KEY = '$2a$10$.5bg.QYWPmCuj8PWyj7tCeOJ/CgSv/MuJOfOp9.RXqwl/voySQIm2';
+const JBIN_BIN_ID  = '69b047fdaeaa287df51af516';
+const JBIN_URL     = 'https://api.jsonbin.io/v3/b/' + JBIN_BIN_ID;
+const _memStore    = {};
+
+// In-memory master store — all remote data lives here between saves
+let _remoteData = {};
+let _saveTimer  = null;
+
+// Debounced remote save — batches rapid taps into one request
+function scheduleSave() {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(flushToRemote, 1500);
+}
+
+async function flushToRemote() {
+  if (!JBIN_BIN_ID || JBIN_BIN_ID === 'PASTE_YOUR_BIN_ID_HERE') return;
+  try {
+    const res = await fetch(JBIN_URL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': JBIN_API_KEY,
+        'X-Bin-Versioning': 'false'
+      },
+      body: JSON.stringify(_remoteData)
+    });
+    if (res.ok) {
+      setSyncStatus('Saved ✓ ' + new Date().toLocaleTimeString());
+    } else {
+      const err = await res.text();
+      setSyncStatus('Save error: ' + res.status);
+      console.warn('JSONBin save error:', res.status, err);
+    }
+  } catch(e) {
+    setSyncStatus('Offline — saved locally');
+    console.warn('JSONBin save failed:', e);
+  }
+}
+
+async function loadAllRemote() {
+  if (!JBIN_BIN_ID || JBIN_BIN_ID === 'PASTE_YOUR_BIN_ID_HERE') {
+    setSyncStatus('Not configured');
+    return false;
+  }
+  try {
+    const res = await fetch(JBIN_URL + '/latest', {
+      headers: { 'X-Master-Key': JBIN_API_KEY }
+    });
+    if (!res.ok) {
+      setSyncStatus('Load error: ' + res.status);
+      console.warn('JSONBin load error:', res.status);
+      return false;
+    }
+    const json = await res.json();
+    _remoteData = json.record || {};
+    // Push all remote data into localStorage
+    Object.keys(_remoteData).forEach(k => {
+      _memStore[k] = _remoteData[k];
+      try { localStorage.setItem(k, _remoteData[k]); } catch(e) {}
+    });
+    const count = Object.keys(_remoteData).length;
+    setSyncStatus('Synced ✓ · ' + count + ' items');
+    return true;
+  } catch(e) {
+    setSyncStatus('Failed: ' + e.message);
+    console.warn('JSONBin load failed:', e);
+    return false;
+  }
+}
+
+function setSyncStatus(msg) {
+  const el = document.getElementById('syncStatus');
+  if (el) el.textContent = 'Sync: ' + msg;
+}
+
+async function testSync() {
+  setSyncStatus('Testing...');
+  try {
+    const res = await fetch(JBIN_URL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': JBIN_API_KEY,
+        'X-Bin-Versioning': 'false'
+      },
+      body: JSON.stringify({ init: true, test: Date.now() })
+    });
+    const text = await res.text();
+    if (res.ok) {
+      setSyncStatus('✓ Working! status=' + res.status);
+    } else {
+      setSyncStatus('✗ Failed: ' + res.status + ' ' + text.slice(0, 80));
+    }
+  } catch(e) {
+    setSyncStatus('✗ Error: ' + e.message);
+  }
+}
+
+function save(key, val) {
+  const str = JSON.stringify(val);
+  // Write to all local layers
+  _memStore[key] = str;
+  _remoteData[key] = str;
+  try { localStorage.setItem(key, str); } catch(e) {}
+  try { sessionStorage.setItem(key, str); } catch(e) {}
+  // Schedule a debounced remote flush (batches rapid taps)
+  scheduleSave();
+  // Flash save indicator
+  const el = document.getElementById('saveIndicator');
+  if (el) { el.classList.add('visible'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('visible'), 1000); }
+}
+
+function load(key, def) {
+  try { const v = localStorage.getItem(key); if (v) { _memStore[key] = v; return JSON.parse(v); } } catch(e) {}
+  try { const v = sessionStorage.getItem(key); if (v) { _memStore[key] = v; return JSON.parse(v); } } catch(e) {}
+  if (_memStore[key]) { try { return JSON.parse(_memStore[key]); } catch(e) {} }
+  return def;
+}
+
+// State — populated in initApp() after remote sync
+let todayData = null;
+let weekData = null;
+let reviewHistory = [];
+let scores = { Integrity: 5, Connection: 5, Autonomy: 5, Vitality: 5, Justice: 5, Mastery: 5, Presence: 5 };
+
+// ── DATE DISPLAY ──
+function initDate() {
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const d = new Date();
+  document.getElementById('dayName').textContent = days[d.getDay()] + ', ' + months[d.getMonth()];
+  document.getElementById('dateNum').textContent = d.getDate();
+}
+
+// ── HEALTH BAR ──
+function renderHealthBar() {
+  const fill = document.getElementById('healthFill');
+  const pctEl = document.getElementById('healthPct');
+  const statusEl = document.getElementById('healthStatus');
+  if (!fill) return;
+
+  const { score, weekPts, monthPts, avgDailyPts } = computeHealthScore();
+
+  fill.style.width = score + '%';
+  pctEl.textContent = score;
+  fill.className = 'health-bar-fill';
+  pctEl.className = 'health-bar-pct';
+
+  if (score >= 80) {
+    pctEl.classList.add('green');
+    statusEl.textContent = 'Thriving — living in alignment';
+  } else if (score >= 65) {
+    pctEl.classList.add('green');
+    statusEl.textContent = 'Strong — keep the anchors in place';
+  } else if (score >= 50) {
+    pctEl.classList.add('amber');
+    fill.classList.add('amber');
+    statusEl.textContent = 'Holding — restore before it compounds';
+  } else if (score >= 35) {
+    pctEl.classList.add('amber');
+    fill.classList.add('amber');
+    statusEl.textContent = 'Depleted — margin and vitality need attention now';
+  } else {
+    pctEl.classList.add('red');
+    fill.classList.add('red');
+    statusEl.textContent = 'Critical — reset now, not later';
+  }
+}
+
+// ── HABITS ──
+const HABITS = ['intention','mindfulness','kids','outdoor','nophone','workblock'];
+
+function toggleHabit(id) {
+  if (!todayData.habits) todayData.habits = {};
+  todayData.habits[id] = !todayData.habits[id];
+  save('today_' + TODAY_KEY(), todayData);
+  renderHabits();
+  renderHealthBar();
+}
+
+function renderHabits() {
+  HABITS.forEach(id => {
+    const el = document.getElementById('h-' + id);
+    if (!el) return;
+    if (todayData.habits && todayData.habits[id]) {
+      el.classList.add('done');
+    } else {
+      el.classList.remove('done');
+    }
+  });
+  updateRing();
+}
+
+function updateRing() {
+  const done = HABITS.filter(id => todayData.habits && todayData.habits[id]).length;
+  const total = HABITS.length;
+  const pct = done / total;
+  const circ = 138.2;
+  document.getElementById('ringFill').style.strokeDashoffset = circ - (circ * pct);
+  document.getElementById('ringNum').textContent = done;
+  document.getElementById('ringLabel').textContent = done === total ? 'All done today! 🎉' : 'Daily anchors';
+  document.getElementById('ringStatus').textContent = done === total ? 'You showed up fully today.' : `${done} of ${total} complete`;
+}
+
+// ── SHOOT COUNTER ──
+function changeShoot(delta) {
+  if (!weekData.shoots) weekData.shoots = 0;
+  weekData.shoots = Math.max(0, Math.min(7, weekData.shoots + delta));
+  save('week_' + WEEK_KEY(), weekData);
+  renderShoots();
+}
+
+function renderShoots() {
+  const n = weekData.shoots || 0;
+  document.getElementById('shootBadge').textContent = n;
+  const counter = document.getElementById('shootCounter');
+  const msg = document.getElementById('shootMsg');
+
+  for (let i = 1; i <= 7; i++) {
+    const dot = document.getElementById('dot' + i);
+    if (!dot) continue;
+    dot.classList.remove('filled','warn','danger');
+    if (i <= n) {
+      dot.classList.add('filled');
+      if (n >= 5) dot.classList.add('danger');
+      else if (n >= 4) dot.classList.add('warn');
+    }
+  }
+
+  counter.classList.remove('warning','danger');
+  msg.innerHTML = '';
+  if (n === 3) {
+    counter.classList.add('warning');
+    msg.innerHTML = '<div class="shoot-warn">⚠ At ceiling. Before adding another — what are you trading away?</div>';
+  } else if (n === 4) {
+    counter.classList.add('warning');
+    msg.innerHTML = '<div class="shoot-warn">⚠ Over ceiling. What is this shoot costing you?</div>';
+  } else if (n >= 5) {
+    counter.classList.add('danger');
+    msg.innerHTML = '<div class="shoot-danger-msg">🔴 Overloaded. Margin and family time are collapsing. This is a threshold, not a moral failure.</div>';
+  }
+}
+
+// ── WEEKLY ──
+function toggleWeek(id) {
+  if (!weekData.anchors) weekData.anchors = {};
+  weekData.anchors[id] = !weekData.anchors[id];
+  save('week_' + WEEK_KEY(), weekData);
+  renderWeekly();
+  renderHealthBar();
+}
+
+function renderWeekly() {
+  const anchors = ['strength','outdoor','wife','friend','dads','friday','bizreview'];
+  anchors.forEach(id => {
+    const el = document.getElementById('w-' + id);
+    if (!el) return;
+    if (weekData.anchors && weekData.anchors[id]) el.classList.add('done');
+    else el.classList.remove('done');
+  });
+}
+
+// ── KIDS ──
+function toggleKid(id) {
+  let mData = load('month_' + MONTH_KEY(), { kids: {}, counts: {} });
+  if (!mData.kids) mData.kids = {};
+  mData.kids[id] = !mData.kids[id];
+  save('month_' + MONTH_KEY(), mData);
+  renderKids();
+  renderHealthBar();
+}
+
+function renderKids() {
+  const mData = load('month_' + MONTH_KEY(), { kids: {}, counts: {} });
+  ['paige','owen','hunter'].forEach(id => {
+    const card = document.getElementById('k-' + id);
+    const status = document.getElementById('ks-' + id);
+    if (!card) return;
+    if (mData.kids && mData.kids[id]) {
+      card.classList.add('done');
+      status.textContent = '✓ Done this month';
+    } else {
+      card.classList.remove('done');
+      status.textContent = 'One-on-one';
+    }
+  });
+}
+
+// ── VALUES ──
+function toggleValue(id) {
+  const card = document.getElementById('vc-' + id);
+  if (!card) return;
+  card.classList.toggle('open');
+}
+
+// ── SCORE ROWS ──
+function buildScoreRows() {
+  const container = document.getElementById('scoreRows');
+  container.innerHTML = '';
+  ['Integrity','Connection','Autonomy','Vitality','Justice','Mastery','Presence'].forEach(name => {
+    const row = document.createElement('div');
+    row.className = 'score-row';
+    row.innerHTML = `
+      <div class="score-label">${name}</div>
+      <input type="range" min="1" max="10" value="${scores[name]}" class="score-slider" oninput="updateScore('${name}', this.value)">
+      <div class="score-val" id="sv-${name}">${scores[name]}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function updateScore(name, val) {
+  scores[name] = parseInt(val);
+  document.getElementById('sv-' + name).textContent = val;
+}
+
+// ── REVIEW ──
+function saveReview() {
+  const entry = {
+    date: new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }),
+    scores: { ...scores },
+    q1: document.getElementById('q1').value,
+    q2: document.getElementById('q2').value,
+    q3: document.getElementById('q3').value,
+    q4: document.getElementById('q4').value,
+  };
+  reviewHistory.unshift(entry);
+  if (reviewHistory.length > 20) reviewHistory = reviewHistory.slice(0, 20);
+  save('review_history', reviewHistory);
+  renderHistory();
+  showToast('✓ Review saved');
+  document.getElementById('q1').value = '';
+  document.getElementById('q2').value = '';
+  document.getElementById('q3').value = '';
+  document.getElementById('q4').value = '';
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (!reviewHistory.length) {
+    container.innerHTML = '<div class="empty-state"><div class="big">📋</div>No reviews yet.<br>Complete your first weekly review above.</div>';
+    return;
+  }
+  container.innerHTML = reviewHistory.slice(0,5).map(entry => `
+    <div class="history-entry">
+      <div class="history-date">${entry.date}</div>
+      <div class="history-scores">
+        ${Object.entries(entry.scores).map(([k,v]) => `
+          <span class="history-score-chip ${v >= 7 ? 'high' : ''}">${k}: ${v}</span>
+        `).join('')}
+      </div>
+      ${entry.q4 ? `<div style="font-size:12px;color:var(--stone);margin-top:6px;font-weight:300;font-style:italic;">"${entry.q4}"</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ── TABS ──
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  document.querySelector('.content').scrollTop = 0;
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+
+// ── WEEK COUNTERS ──
+function countWeek(id, max, dotIndex) {
+  if (!weekData.counts) weekData.counts = {};
+  const current = weekData.counts[id] || 0;
+  weekData.counts[id] = (current === dotIndex + 1) ? dotIndex : dotIndex + 1;
+  save('week_' + WEEK_KEY(), weekData);
+  renderCounts();
+  renderHealthBar();
+}
+
+function countMonth(id, max, dotIndex) {
+  let mData = load('month_' + MONTH_KEY(), { kids: {}, counts: {} });
+  if (!mData.counts) mData.counts = {};
+  const current = mData.counts[id] || 0;
+  mData.counts[id] = (current === dotIndex + 1) ? dotIndex : dotIndex + 1;
+  save('month_' + MONTH_KEY(), mData);
+  renderCounts();
+  renderHealthBar();
+}
+
+function renderCounts() {
+  const counts = weekData.counts || {};
+  const mData = load('month_' + MONTH_KEY(), { kids: {}, counts: {} });
+  const mCounts = mData.counts || {};
+
+  // Weekly dot counters
+  [{ id: 'strength', max: 3 }, { id: 'wife', max: 2 }, { id: 'outdoor', max: 2 }, { id: 'friend', max: 2 }]
+  .forEach(({ id, max }) => {
+    const val = counts[id] || 0;
+    for (let i = 0; i < max; i++) {
+      const dot = document.getElementById('wc-' + id + '-' + i);
+      if (dot) { if (i < val) dot.classList.add('filled'); else dot.classList.remove('filled'); }
+    }
+    const label = document.getElementById('wcl-' + id);
+    if (label) label.textContent = val + ' / ' + max;
+    const item = document.getElementById('w-' + id);
+    if (item) { if (val >= max) item.classList.add('done'); else item.classList.remove('done'); }
+  });
+
+  // Monthly dot counters
+  [{ id: 'friday', max: 2 }]
+  .forEach(({ id, max }) => {
+    const val = mCounts[id] || 0;
+    for (let i = 0; i < max; i++) {
+      const dot = document.getElementById('wc-' + id + '-' + i);
+      if (dot) { if (i < val) dot.classList.add('filled'); else dot.classList.remove('filled'); }
+    }
+    const label = document.getElementById('wcl-' + id);
+    if (label) label.textContent = val + ' / ' + max;
+    const item = document.getElementById('w-' + id);
+    if (item) { if (val >= max) item.classList.add('done'); else item.classList.remove('done'); }
+  });
+}
+
+
+// ── DRAINS ──
+function toggleDrain(id) {
+  const card = document.getElementById('drain-' + id);
+  if (!card) return;
+  card.classList.toggle('open');
+}
+
+const DRAIN_INSIGHTS = {
+  rabbitholes: '<strong>Rabbit hole spotted.</strong> Write it on the list, close the tab. Your curiosity is a gift — give it a container, not the whole day.',
+  inbox: '<strong>Inbox mode.</strong> You\'re serving others\' priorities. Close it, return to your 3 intentions, reopen at 4pm.',
+  doomscroll: '<strong>The scroll.</strong> Phone outside the bedroom tonight. Make the decision once so exhausted-you doesn\'t have to make it again.',
+  podcasts: '<strong>Passive drift.</strong> Good input, wrong context. Save it for movement — walks, drives, strength sessions.',
+  scarcity: '<strong>Scarcity mode.</strong> At $1,600/shoot you need 6-7 shoots to hit $10k. The math disproves the fear. What did you trade for this shoot?',
+  moods: '<strong>Mood absorption.</strong> Pause. Is this yours or theirs? You can be kind without disappearing. Name what you\'re actually feeling.',
+  multitask: '<strong>Split focus.</strong> A few things done well beats many things done halfway — your own words. One thing. Finish it.',
+  overyes: '<strong>Over-committed.</strong> What evening or obligation needs to come off the list? Name it now before the week fills up.',
+};
+
+let energyData = {};
+
+// ── SCORING WEIGHTS ──
+const HABIT_PTS = {
+  intention: 3, mindfulness: 2, kids: 4, outdoor: 4, nophone: 4, workblock: 3
+};
+const WEEK_ANCHOR_PTS = {
+  strength: 7, outdoor: 10, wife: 4, friend: 8
+};
+const MONTH_ANCHOR_PTS = {
+  friday: 20, dads: 6, bizreview: 6,
+  paige: 8, owen: 8, hunter: 8
+};
+const DRAIN_PTS = {
+  doomscroll: 4, moods: 3, inbox: 2, podcasts: 2, rabbitholes: 1
+};
+
+// Scarcity: shoots 1-3 = 0 pts penalty, shoot 4 = -8, shoot 5 = -16, shoot 6 = -32, shoot 7 = -64
+function scarcityPenalty(shoots) {
+  if (shoots <= 3) return 0;
+  let penalty = 0;
+  for (let i = 4; i <= shoots; i++) {
+    penalty += 4 * Math.pow(2, i - 4);
+  }
+  return penalty;
+}
+
+// Compute today's weighted point total
+function computeTodayPts() {
+  let pts = 0;
+  // Daily habits
+  HABITS.forEach(id => {
+    if (todayData.habits && todayData.habits[id]) pts += (HABIT_PTS[id] || 0);
+  });
+  // Drains (today)
+  Object.keys(DRAIN_PTS).forEach(id => {
+    const count = energyData[id] || 0;
+    pts -= DRAIN_PTS[id] * count;
+  });
+  return pts;
+}
+
+// Max possible daily pts (habits only, no drains)
+const MAX_DAILY_PTS = Object.values(HABIT_PTS).reduce((a,b) => a+b, 0); // 20
+
+// Compute this week's anchor pts
+function computeWeekAnchorPts() {
+  let pts = 0;
+  const counts = weekData.counts || {};
+  Object.keys(WEEK_ANCHOR_PTS).forEach(id => {
+    pts += (counts[id] || 0) * WEEK_ANCHOR_PTS[id];
+  });
+  // Scarcity penalty from shoot counter
+  pts -= scarcityPenalty(weekData.shoots || 0);
+  return pts;
+}
+
+// Compute this month's anchor pts (prorated: divide by ~4.33 weeks)
+function computeMonthAnchorPts() {
+  const mData = load('month_' + MONTH_KEY(), { kids: {}, counts: {} });
+  let pts = 0;
+  // Kids one-on-ones
+  ['paige','owen','hunter'].forEach(id => {
+    if (mData.kids && mData.kids[id]) pts += MONTH_ANCHOR_PTS[id];
+  });
+  // Personal Friday counter
+  const mCounts = mData.counts || {};
+  pts += (mCounts.friday || 0) * MONTH_ANCHOR_PTS.friday;
+  // Toggles
+  const weekAnchors = weekData.anchors || {};
+  if (weekAnchors.dads) pts += MONTH_ANCHOR_PTS.dads;
+  if (weekAnchors.bizreview) pts += MONTH_ANCHOR_PTS.bizreview;
+  // Prorate to weekly equivalent
+  return pts / 4.33;
+}
+
+// Full rolling health score (0-100)
+// Current week = daily pts (rolling 7d) + anchor pts + monthly pts
+// Prior weeks decay at 40% per week
+function computeHealthScore() {
+  const hist = load('day_history', []);
+  const today = new Date();
+
+  // --- Current week daily pts (rolling 7 days with decay) ---
+  let dailyWeightedSum = 0, dailyWeightTotal = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    let dayPts = null;
+    if (i === 0) {
+      dayPts = computeTodayPts();
+    } else {
+      const entry = hist.find(h => h.date === key);
+      if (entry != null) dayPts = entry.pts != null ? entry.pts : ((entry.habitPct || 0) / 100 * MAX_DAILY_PTS);
+    }
+    if (dayPts !== null) {
+      const w = Math.pow(0.80, i);
+      dailyWeightedSum += dayPts * w;
+      dailyWeightTotal += w;
+    }
+  }
+  const avgDailyPts = dailyWeightTotal > 0 ? dailyWeightedSum / dailyWeightTotal : 0;
+
+  // --- This week's anchor pts ---
+  const weekPts = computeWeekAnchorPts();
+  const monthPts = computeMonthAnchorPts();
+
+  // Max weekly score reference (perfect days + max anchors + max monthly prorated)
+  // Perfect day = 20pts. Weekly max anchors: strength(3×7=21) + outdoor(2×10=20) + wife(2×4=8) + friend(2×8=16) = 65
+  // Monthly max prorated: (20×2 + 8×3 + 12 + 6) / 4.33 ≈ 27
+  // Total max weekly ≈ 20 + 65/7 + 27/7 = 20 + 9.3 + 3.9 ≈ 33 pts/day equivalent
+  const WEEKLY_MAX = 33;
+
+  // Combine: daily avg + weekly anchors spread across days + monthly spread across days
+  const daysInWeek = 7;
+  const combinedPts = avgDailyPts + (weekPts / daysInWeek) + (monthPts / daysInWeek);
+  const currentScore = Math.min(100, Math.max(0, Math.round((combinedPts / WEEKLY_MAX) * 100)));
+
+  // --- Prior weeks rolling decay ---
+  // Load prior week scores from history
+  let rollingScore = currentScore;
+  // Weight: current=1.0, prior week=0.4, 2 weeks ago=0.16
+  // For now use current week heavily since we don't have prior week scores stored yet
+  // Future: store weekly scores in review_history
+  const priorWeekScore = load('prior_week_score', null);
+  if (priorWeekScore !== null) {
+    rollingScore = Math.round((currentScore * 1.0 + priorWeekScore * 0.4) / 1.4);
+  }
+
+  return { score: rollingScore, currentScore, combinedPts, weekPts, monthPts, avgDailyPts };
+}
+
+// ── DRAIN TRACKING ──
+function bumpDrain(id) {
+  if (!energyData[id]) energyData[id] = 0;
+  energyData[id]++;
+  save('energy_' + TODAY_KEY(), energyData);
+  renderEnergy();
+  renderHealthBar();
+}
+
+function resetDrain(id) {
+  energyData[id] = 0;
+  save('energy_' + TODAY_KEY(), energyData);
+  renderEnergy();
+  renderHealthBar();
+}
+
+function renderEnergy() {
+  const DRAIN_IDS = ['doomscroll','moods','inbox','podcasts','rabbitholes'];
+  DRAIN_IDS.forEach(id => {
+    const chip = document.getElementById('ec-' + id);
+    const countEl = document.getElementById('ec-count-' + id);
+    const count = energyData[id] || 0;
+    if (chip) {
+      if (count > 0) chip.classList.add('flagged');
+      else chip.classList.remove('flagged');
+    }
+    if (countEl) countEl.textContent = count;
+  });
+  // Show drain insight for most recent non-zero drain
+  const flagged = ['doomscroll','moods','inbox','podcasts','rabbitholes'].filter(k => (energyData[k] || 0) > 0);
+  const insight = document.getElementById('drainInsight');
+  if (flagged.length > 0 && insight) {
+    const last = flagged[flagged.length - 1];
+    insight.innerHTML = DRAIN_INSIGHTS[last] || '';
+    insight.style.display = 'block';
+  } else if (insight) {
+    insight.style.display = 'none';
+  }
+}
+
+// Long-press to reset a drain chip
+(function setupDrainLongPress() {
+  const DRAIN_IDS = ['doomscroll','moods','inbox','podcasts','rabbitholes'];
+  DRAIN_IDS.forEach(id => {
+    const chip = document.getElementById('ec-' + id);
+    if (!chip) return;
+    let timer;
+    chip.addEventListener('touchstart', () => {
+      timer = setTimeout(() => { resetDrain(id); }, 600);
+    });
+    chip.addEventListener('touchend', () => clearTimeout(timer));
+    chip.addEventListener('touchmove', () => clearTimeout(timer));
+  });
+})();
+
+// ── PRIORITIES ──
+let priorityData = { items: ['','',''], done: [false,false,false] };
+let prioritiesOpen = false;
+
+function togglePriorities() {
+  prioritiesOpen = !prioritiesOpen;
+  renderPriorities();
+  if (prioritiesOpen) {
+    setTimeout(() => {
+      const first = document.getElementById('pi-0');
+      if (first && !first.value) first.focus();
+    }, 350);
+  }
+}
+
+function savePriorities() {
+  for (let i = 0; i < 3; i++) {
+    const input = document.getElementById('pi-' + i);
+    if (input) priorityData.items[i] = input.value;
+  }
+  save('priorities_' + TODAY_KEY(), priorityData);
+  renderPriorityHeader();
+}
+
+function togglePriority(i) {
+  priorityData.done[i] = !priorityData.done[i];
+  save('priorities_' + TODAY_KEY(), priorityData);
+  renderPriorities();
+  // Auto-check the habit if all written priorities are done
+  const written = priorityData.items.filter(t => t.trim()).length;
+  const doneCount = priorityData.items.filter((t,idx) => t.trim() && priorityData.done[idx]).length;
+  if (written > 0 && doneCount === written) {
+    if (!todayData.habits) todayData.habits = {};
+    todayData.habits['intention'] = true;
+    save('today_' + TODAY_KEY(), todayData);
+    renderHabits();
+  }
+}
+
+function renderPriorityHeader() {
+  const written = priorityData.items.filter(t => t.trim()).length;
+  const doneCount = priorityData.items.filter((t,idx) => t.trim() && priorityData.done[idx]).length;
+  const card = document.getElementById('h-intention');
+  const desc = document.getElementById('p-desc');
+  const check = document.getElementById('p-check');
+  const icon = document.getElementById('p-icon');
+  if (!card) return;
+
+  if (written > 0) {
+    card.classList.add('has-items');
+    desc.textContent = doneCount + ' of ' + written + ' done';
+    if (icon) icon.textContent = doneCount === written && written > 0 ? '✅' : '🎯';
+  } else {
+    card.classList.remove('has-items');
+    desc.textContent = 'Write 3 realistic priorities for today';
+    if (icon) icon.textContent = '🎯';
+  }
+
+  // Sync check circle with habit state
+  const habitDone = todayData.habits && todayData.habits['intention'];
+  if (check) {
+    if (habitDone) check.style.background = 'var(--sage)', check.style.borderColor = 'var(--sage)';
+    else check.style.background = '', check.style.borderColor = '';
+    check.querySelector('svg').style.opacity = habitDone ? '1' : '0';
+  }
+}
+
+function renderPriorities() {
+  const body = document.getElementById('priorityBody');
+  if (!body) return;
+
+  if (prioritiesOpen) body.classList.add('open');
+  else body.classList.remove('open');
+
+  for (let i = 0; i < 3; i++) {
+    const input = document.getElementById('pi-' + i);
+    const checkBtn = document.getElementById('pc-' + i);
+    if (input) {
+      input.value = priorityData.items[i] || '';
+      if (priorityData.done[i]) input.classList.add('done-text');
+      else input.classList.remove('done-text');
+    }
+    if (checkBtn) {
+      if (priorityData.done[i]) checkBtn.classList.add('done');
+      else checkBtn.classList.remove('done');
+    }
+  }
+  renderPriorityHeader();
+}
+
+// ── EVENING CHECK-IN ──
+let eveData = { taps: {}, gratitude: '', tomorrow: '' };
+
+function tapEve(question, val) {
+  if (!eveData.taps) eveData.taps = {};
+  eveData.taps[question] = val;
+  save('eve_' + TODAY_KEY(), eveData);
+  renderEveTaps();
+}
+
+function saveEveText() {
+  eveData.gratitude = document.getElementById('eve-gratitude').value;
+  eveData.tomorrow = document.getElementById('eve-tomorrow').value;
+  save('eve_' + TODAY_KEY(), eveData);
+}
+
+function renderEveTaps() {
+  ['present','connection','margin'].forEach(q => {
+    const container = document.getElementById('eq-' + q);
+    if (!container) return;
+    container.querySelectorAll('.eve-tap').forEach(tap => {
+      tap.classList.remove('selected-yes','selected-mostly','selected-no');
+    });
+    const val = eveData.taps && eveData.taps[q];
+    if (val) {
+      const taps = container.querySelectorAll('.eve-tap');
+      if (val === 'yes') taps[0].classList.add('selected-yes');
+      if (val === 'mostly') taps[1].classList.add('selected-mostly');
+      if (val === 'no') taps[2].classList.add('selected-no');
+    }
+  });
+  const grat = document.getElementById('eve-gratitude');
+  const tom = document.getElementById('eve-tomorrow');
+  if (grat && eveData.gratitude) grat.value = eveData.gratitude;
+  if (tom && eveData.tomorrow) tom.value = eveData.tomorrow;
+}
+
+function closeDay() {
+  const habitsDone = HABITS.filter(id => todayData.habits && todayData.habits[id]).length;
+  const habitPct = Math.round((habitsDone / HABITS.length) * 100);
+  const todayPts = computeTodayPts();
+  const dayHistory = load('day_history', []);
+  const existing = dayHistory.findIndex(d => d.date === TODAY_KEY());
+  const entry = {
+    date: TODAY_KEY(),
+    label: new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }),
+    habitPct,
+    habitsDone,
+    habitsTotal: HABITS.length,
+    pts: todayPts,
+    taps: { ...eveData.taps },
+    gratitude: eveData.gratitude,
+    tomorrow: eveData.tomorrow,
+  };
+  if (existing >= 0) dayHistory[existing] = entry;
+  else dayHistory.unshift(entry);
+  if (dayHistory.length > 14) dayHistory.splice(14);
+  save('day_history', dayHistory);
+  // Save current week score for rolling decay next week
+  const { score } = computeHealthScore();
+  save('prior_week_score', score);
+  renderDayHistory();
+  renderCounts();
+  renderPriorities();
+  renderHealthBar();
+  showToast('Day closed ✓');
+}
+
+function renderDayHistory() {
+  const container = document.getElementById('dayHistory');
+  if (!container) return;
+  const history = load('day_history', []);
+  if (!history.length) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;font-size:13px;color:var(--light-stone);font-weight:300;">Close your first day to start tracking.</div>';
+    return;
+  }
+  const tapLabel = { yes: { label: 'Present', cls: 'good' }, mostly: { label: 'Mostly', cls: 'mid' }, no: { label: 'Distracted', cls: 'low' } };
+  const connLabel = { yes: { label: 'Connected', cls: 'good' }, mostly: { label: 'Partial', cls: 'mid' }, no: { label: 'Managed', cls: 'low' } };
+  const margLabel = { yes: { label: 'Margin OK', cls: 'good' }, mostly: { label: 'Some margin', cls: 'mid' }, no: { label: 'Overloaded', cls: 'low' } };
+  container.innerHTML = history.slice(0,7).map(d => {
+    const pct = d.habitPct || 0;
+    const barClass = pct < 40 ? 'low' : '';
+    const chips = [];
+    if (d.taps) {
+      if (d.taps.present && tapLabel[d.taps.present]) chips.push('<span class="day-eve-chip ' + tapLabel[d.taps.present].cls + '">' + tapLabel[d.taps.present].label + '</span>');
+      if (d.taps.connection && connLabel[d.taps.connection]) chips.push('<span class="day-eve-chip ' + connLabel[d.taps.connection].cls + '">' + connLabel[d.taps.connection].label + '</span>');
+      if (d.taps.margin && margLabel[d.taps.margin]) chips.push('<span class="day-eve-chip ' + margLabel[d.taps.margin].cls + '">' + margLabel[d.taps.margin].label + '</span>');
+    }
+    return '<div class="day-entry"><div class="day-entry-header"><div class="day-entry-date">' + d.label + '</div><div class="day-entry-pct">' + pct + '%</div></div><div class="day-bar-wrap"><div class="day-bar-fill ' + barClass + '" style="width:' + pct + '%"></div></div>' + (chips.length ? '<div class="day-eve-row">' + chips.join('') + '</div>' : '') + (d.gratitude ? '<div class="day-note">&ldquo;' + d.gratitude + '&rdquo;</div>' : '') + '</div>';
+  }).join('');
+}
+
+function renderEnergy() {
+  Object.keys(DRAIN_INSIGHTS).forEach(id => {
+    const chip = document.getElementById('ec-' + id);
+    if (!chip) return;
+    if (energyData[id]) chip.classList.add('flagged');
+    else chip.classList.remove('flagged');
+  });
+  const flagged = Object.keys(energyData).filter(k => energyData[k]);
+  const insight = document.getElementById('drainInsight');
+  if (flagged.length > 0 && insight) {
+    const last = flagged[flagged.length - 1];
+    insight.innerHTML = DRAIN_INSIGHTS[last] || '';
+    insight.style.display = 'block';
+  } else if (insight) {
+    insight.style.display = 'none';
+  }
+}
+
+
+// ── INIT: load remote data first, then render ──
+async function initApp() {
+  initDate();
+
+  // Show syncing status
+  const indicator = document.getElementById('saveIndicator');
+  if (indicator) {
+    indicator.textContent = 'Syncing...';
+    indicator.style.background = 'var(--amber)';
+    indicator.classList.add('visible');
+  }
+
+  // Load from Supabase (fills localStorage + memStore)
+  const remoteOk = await loadAllRemote();
+
+  if (indicator) {
+    indicator.textContent = remoteOk ? 'Synced ✓' : 'Offline — local only';
+    indicator.style.background = remoteOk ? 'var(--sage)' : '#888';
+    clearTimeout(indicator._t);
+    indicator._t = setTimeout(() => {
+      indicator.classList.remove('visible');
+      indicator.textContent = 'SAVED';
+      indicator.style.background = 'var(--sage)';
+    }, 2000);
+  }
+
+  // ── Hydrate state using explicit date keys ──
+  // Each key is date-stamped so yesterday's data is simply never loaded.
+  // There is no "reset" needed — a new day = a new key = fresh defaults.
+  const tKey = TODAY_KEY();
+  const wKey = WEEK_KEY();
+
+  todayData    = load('today_'      + tKey, { habits: {}, shoots: 0 });
+  weekData     = load('week_'       + wKey, { anchors: {}, kids: {}, counts: {}, shoots: 0 });
+  reviewHistory = load('review_history', []);
+  eveData      = load('eve_'        + tKey, { taps: {}, gratitude: '', tomorrow: '' });
+  energyData   = load('energy_'     + tKey, {});
+  priorityData = load('priorities_' + tKey, { items: ['','',''], done: [false,false,false] });
+
+  // Render everything
+  renderHabits();
+  renderShoots();
+  renderWeekly();
+  renderKids();
+  buildScoreRows();
+  renderHistory();
+  renderEnergy();
+  renderEveTaps();
+  renderDayHistory();
+  renderCounts();
+  renderPriorities();
+  renderHealthBar();
+}
+initApp();
+</script>
+</body>
+</html>
