@@ -1442,14 +1442,22 @@
 
 <script>
 // ── STATE ──
-const TODAY_KEY = () => new Date().toISOString().slice(0,10);
+const localDateStr = (d) => {
+  d = d || new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+};
+const TODAY_KEY = () => localDateStr();
 const WEEK_KEY = () => {
   const d = new Date();
-  const day = d.getDay(); // 0=Sun, 1=Mon...
-  const diff = d.getDate() - day; // Sunday = start of week
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day).toISOString().slice(0,10);
+  const sunday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+  return localDateStr(sunday);
 };
-const MONTH_KEY = () => new Date().toISOString().slice(0,7);
+const MONTH_KEY = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+};
 
 // ── STORAGE: JSONBin + localStorage fallback ──
 // JSONBin stores everything as one JSON object — simple and reliable.
@@ -2344,7 +2352,49 @@ async function initApp() {
   renderPriorities();
   renderHealthBar();
 }
+// ── AUTO MIDNIGHT RESET ──
+// Archives today's score at midnight and reloads the app for a fresh day
+function scheduleAutoReset() {
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+  const msUntilMidnight = midnight - now;
+  setTimeout(() => {
+    // Auto-archive the day before resetting
+    autoArchiveDay();
+    // Reload so all date keys refresh
+    window.location.reload();
+  }, msUntilMidnight);
+}
+
+function autoArchiveDay() {
+  // Save today's score to day_history automatically (same as closeDay but silent)
+  const habitsDone = HABITS.filter(id => todayData.habits && todayData.habits[id]).length;
+  const habitPct = Math.round((habitsDone / HABITS.length) * 100);
+  const todayPts = computeTodayPts();
+  const dayHistory = load('day_history', []);
+  const existing = dayHistory.findIndex(d => d.date === TODAY_KEY());
+  const entry = {
+    date: TODAY_KEY(),
+    label: new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }),
+    habitPct,
+    habitsDone,
+    habitsTotal: HABITS.length,
+    pts: todayPts,
+    taps: { ...eveData.taps },
+    gratitude: eveData.gratitude,
+    tomorrow: eveData.tomorrow,
+    autoArchived: true
+  };
+  if (existing >= 0) dayHistory[existing] = entry;
+  else dayHistory.unshift(entry);
+  if (dayHistory.length > 14) dayHistory.splice(14);
+  save('day_history', dayHistory);
+  const { score } = computeHealthScore();
+  save('prior_week_score', score);
+}
+
 initApp();
+scheduleAutoReset();
 </script>
 </body>
 </html>
